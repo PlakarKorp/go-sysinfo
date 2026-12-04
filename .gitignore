@@ -1,0 +1,7 @@
+# Go
+*.test
+*.out
+coverage.txt
+coverage.html
+/sysinfo
+/cmd/sysinfo/sysinfo

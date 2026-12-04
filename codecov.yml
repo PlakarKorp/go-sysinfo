@@ -1,0 +1,19 @@
+# The library is expected to stay at full coverage: every backend call has a
+# scripted failure in the unit tests and the real backend runs in the e2e
+# tests. The only statements not reachable from a test are the three lines
+# of main() in cmd/sysinfo, which just call run() and exit.
+coverage:
+  status:
+    project:
+      default:
+        target: 98%
+        threshold: 1%
+    patch:
+      default:
+        target: 90%
+        threshold: 1%
+
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: default
+  require_changes: true
