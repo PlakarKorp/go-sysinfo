@@ -582,6 +582,12 @@ func TestJSONShape(t *testing.T) {
 	if err := json.Unmarshal(data, &back); err != nil {
 		t.Fatal(err)
 	}
+	// time.Time must be compared with Equal: a JSON round trip changes the
+	// Location pointer, which == would see.
+	if !back.Host.BootTime.Equal(info.Host.BootTime) || !back.Timestamp.Equal(info.Timestamp) || !back.Process.StartTime.Equal(info.Process.StartTime) {
+		t.Errorf("round trip changed times: %v %v", back.Host.BootTime, info.Host.BootTime)
+	}
+	back.Host.BootTime, info.Host.BootTime = time.Time{}, time.Time{}
 	if back.Host != info.Host || back.CPU.Times != info.CPU.Times || back.Process.PID != info.Process.PID || back.Sections != AllSections {
 		t.Errorf("round trip changed data")
 	}
