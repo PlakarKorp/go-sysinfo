@@ -70,7 +70,7 @@ func (c *Collector) Collect(ctx context.Context) (*Info, error) {
 		c.prev = c.snapshot(ctx, &errSink{})
 		select {
 		case <-ctx.Done():
-			info := &Info{SchemaVersion: SchemaVersion, Timestamp: time.Now()}
+			info := &Info{SchemaVersion: SchemaVersion, Timestamp: time.Now(), Sections: c.opts.sections}
 			info.Errors = map[string]string{"collect": ctx.Err().Error()}
 			return info, ctx.Err()
 		case <-time.After(c.opts.sampleInterval):
@@ -79,7 +79,7 @@ func (c *Collector) Collect(ctx context.Context) (*Info, error) {
 
 	sink := &errSink{}
 	cur := c.snapshot(ctx, sink)
-	info := &Info{SchemaVersion: SchemaVersion, Timestamp: cur.at}
+	info := &Info{SchemaVersion: SchemaVersion, Timestamp: cur.at, Sections: c.opts.sections}
 
 	r := &run{ctx: ctx, c: c, sink: sink, prev: c.prev, cur: cur}
 	var infoMu sync.Mutex

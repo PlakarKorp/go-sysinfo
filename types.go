@@ -18,6 +18,10 @@ const SchemaVersion = 1
 type Info struct {
 	SchemaVersion int       `json:"schema_version"`
 	Timestamp     time.Time `json:"timestamp"`
+	// Sections says which sections this report carries. The others are
+	// zero in the struct and left out of the JSON entirely, so a consumer
+	// can tell "not collected" from "collected and empty".
+	Sections Section `json:"sections"`
 
 	Host    Host    `json:"host"`
 	CPU     CPU     `json:"cpu"`

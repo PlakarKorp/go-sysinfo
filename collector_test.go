@@ -449,7 +449,7 @@ func TestSampleInterval(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	info, err := newCollector(f, WithSampleInterval(time.Second)).Collect(ctx)
-	if !errors.Is(err, context.Canceled) || info == nil || info.Errors["collect"] != "context canceled" {
+	if !errors.Is(err, context.Canceled) || info == nil || info.Errors["collect"] != "context canceled" || info.Sections != AllSections {
 		t.Errorf("cancel during sample: %v %+v", err, info)
 	}
 }
@@ -460,8 +460,32 @@ func TestSectionsOption(t *testing.T) {
 	if info.Host.Hostname != "" || info.Network.Interfaces != nil || info.Storage.Filesystems != nil || info.Process.PID != 0 {
 		t.Errorf("unselected sections must stay zero: %+v", info)
 	}
-	if info.CPU.Model != "Test CPU" || info.Memory.Total == 0 {
+	if info.CPU.Model != "Test CPU" || info.Memory.Total == 0 || info.Sections != SectionCPU|SectionMemory {
 		t.Errorf("selected sections missing: %+v", info)
+	}
+	// The JSON carries only the selected sections, and says so.
+	data, err := json.Marshal(info)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"host", "network", "storage", "process"} {
+		if _, ok := m[k]; ok {
+			t.Errorf("unselected section %q must be omitted from JSON", k)
+		}
+	}
+	if m["sections"] != "cpu,memory" || m["cpu"] == nil || m["memory"] == nil {
+		t.Errorf("wire form: %v", m)
+	}
+	var back Info
+	if err := json.Unmarshal(data, &back); err != nil {
+		t.Fatal(err)
+	}
+	if back.Sections != info.Sections || back.CPU.Model != "Test CPU" || back.Host.Hostname != "" {
+		t.Errorf("round trip: %+v", back)
 	}
 	for _, m := range []string{"HostInfo", "Interfaces", "NetIOCounters", "Partitions", "ProcessSelf"} {
 		if f.calls[m] != 0 {
@@ -558,8 +582,17 @@ func TestJSONShape(t *testing.T) {
 	if err := json.Unmarshal(data, &back); err != nil {
 		t.Fatal(err)
 	}
-	if back.Host != info.Host || back.CPU.Times != info.CPU.Times || back.Process.PID != info.Process.PID {
+	if back.Host != info.Host || back.CPU.Times != info.CPU.Times || back.Process.PID != info.Process.PID || back.Sections != AllSections {
 		t.Errorf("round trip changed data")
+	}
+	if m["sections"] != "host,cpu,memory,network,storage,process" {
+		t.Errorf("sections on the wire: %v", m["sections"])
+	}
+	if err := json.Unmarshal([]byte(`{"sections":"bogus"}`), &back); err == nil {
+		t.Error("unknown section name must fail to decode")
+	}
+	if err := json.Unmarshal([]byte(`[]`), &back); err == nil {
+		t.Error("wrong shape must fail to decode")
 	}
 }
 

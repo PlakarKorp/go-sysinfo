@@ -41,7 +41,10 @@ go run ./cmd/sysinfo -everything -sample 1s
 
 Sizes are bytes, percentages 0 to 100, durations `time.Duration`
 (nanoseconds on the wire), counters cumulative since boot. The report carries
-a `schema_version` that is bumped only on incompatible changes.
+a `schema_version` that is bumped only on incompatible changes, and a
+`sections` field naming what it holds: a report restricted with
+`WithSections` leaves the other sections out of the JSON entirely rather
+than printing zeros.
 
 ## Rules the package follows
 

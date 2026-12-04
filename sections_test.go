@@ -233,6 +233,16 @@ func TestSections(t *testing.T) {
 	if _, err := ParseSections(""); err == nil {
 		t.Error("empty list must fail")
 	}
+	var sec Section
+	if err := sec.UnmarshalText([]byte("storage,host")); err != nil || sec != SectionHost|SectionStorage {
+		t.Errorf("UnmarshalText: %v %v", sec, err)
+	}
+	if err := sec.UnmarshalText([]byte("nope")); err == nil {
+		t.Error("UnmarshalText must reject unknown names")
+	}
+	if text, err := (SectionHost | SectionStorage).MarshalText(); err != nil || string(text) != "host,storage" {
+		t.Errorf("MarshalText: %q %v", text, err)
+	}
 }
 
 func TestGopsutilReadFileRoot(t *testing.T) {

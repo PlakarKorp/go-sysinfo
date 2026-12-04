@@ -29,6 +29,9 @@ func TestRunOnce(t *testing.T) {
 	if info.Host.Hostname == "" || info.Process.PID == 0 || info.CPU.LogicalCores != 0 {
 		t.Errorf("sections: %+v", info)
 	}
+	if strings.Contains(out.String(), `"cpu"`) || !strings.Contains(out.String(), `"sections":"host,process"`) {
+		t.Errorf("unselected sections must be absent from the output: %s", out.String())
+	}
 	if strings.Count(out.String(), "\n") != 1 {
 		t.Error("compact output must be one line")
 	}

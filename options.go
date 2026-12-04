@@ -45,6 +45,21 @@ func (s Section) String() string {
 	return strings.Join(parts, ",")
 }
 
+// MarshalText serialises the set as its comma separated names.
+func (s Section) MarshalText() ([]byte, error) {
+	return []byte(s.String()), nil
+}
+
+// UnmarshalText parses what MarshalText produced, or "all".
+func (s *Section) UnmarshalText(text []byte) error {
+	parsed, err := ParseSections(string(text))
+	if err != nil {
+		return err
+	}
+	*s = parsed
+	return nil
+}
+
 // ParseSections parses a comma separated list such as "cpu,memory". Names
 // are case insensitive and surrounding spaces are ignored. "all" selects
 // every section.
